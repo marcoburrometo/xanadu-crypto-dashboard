@@ -2,7 +2,8 @@
 
 ## Requirements
 
-Node.js 20.19+ or 22.12+ and npm.
+Node.js 22.12 or later within 22.x, 24.x, or 26+ and npm. Node.js 23 and 25
+are not supported by the test runner.
 
 ## Getting started
 
@@ -18,8 +19,10 @@ Open the local URL printed by Vite.
 ```sh
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-Run `npm run format` to format the project. This is the initial project
-foundation; the live dashboard and its tests will be added in later steps.
+Run `npm run format` to format the project. The app uses a Redux store with
+Immutable.js slice state; each call to `createAppStore` creates an independent
+store. The live dashboard and broader test coverage will be added in later steps.

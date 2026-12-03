@@ -131,7 +131,7 @@ Each numbered item is a proposed GitHub issue. Complete dependencies first; open
 
 ### Milestone 1 — Foundation
 - [x] **01 — Initialize project** (no dependencies). Scaffold React 18 + Vite + strict TypeScript; install Sass, linting and formatting. Acceptance: clean install, dev server, typecheck and production build pass; no forbidden dependencies.
-- [ ] **02 — Redux and Immutable.js setup** (01). Define store factory, typed hooks, action types and three slice boundaries. Acceptance: immutable initial state; independent store instances for tests; no Redux Toolkit/Immer required.
+- [x] **02 — Redux and Immutable.js setup** (01). Define store factory, typed hooks, action types and three slice boundaries. Acceptance: immutable initial state; independent store instances for tests; no Redux Toolkit/Immer required.
 - [ ] **03 — Testing and CI** (01). Configure Vitest, RTL, Playwright and CI. Acceptance: documented test commands; CI checks lint, typecheck, unit tests and build; browser tests use deterministic fixtures.
 
 ### Milestone 2 — Real-time engine
