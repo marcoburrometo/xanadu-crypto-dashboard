@@ -26,3 +26,7 @@ npm run build
 Run `npm run format` to format the project. The app uses a Redux store with
 Immutable.js slice state; each call to `createAppStore` creates an independent
 store. The live dashboard and broader test coverage will be added in later steps.
+
+The Binance service parses combined-stream ticker messages and exposes an
+injectable WebSocket transport. It is not connected to the app yet; automatic
+reconnection and Redux integration are planned in subsequent steps.
