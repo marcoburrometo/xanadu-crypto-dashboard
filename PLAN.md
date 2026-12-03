@@ -136,8 +136,8 @@ Each numbered item is a proposed GitHub issue. Complete dependencies first; open
 
 ### Milestone 2 — Real-time engine
 - [x] **04 — Binance WebSocket service** (01). Implement configurable combined-stream URL, socket factory and payload parser. Acceptance: valid ticks normalized; malformed payloads ignored; socket transport independently testable.
-- [ ] **05 — Connection resilience** (04). Implement reconnect policy, timeout, offline/online recovery and cleanup. Acceptance: at most one active socket and retry timer; capped backoff; stale callbacks ignored; intentional disposal does not reconnect.
-- [ ] **06 — Redux WebSocket middleware** (02, 05). Translate lifecycle events and valid ticks into actions. Acceptance: bootstrap starts the socket once; actions update the appropriate slices; lifecycle independent of theme and React renders.
+- [ ] **05 — Connection resilience** (04; deferred). Implement reconnect policy, timeout, offline/online recovery and cleanup. Acceptance: at most one active socket and retry timer; capped backoff; stale callbacks ignored; intentional disposal does not reconnect.
+- [ ] **06 — Redux WebSocket middleware** (02, 05; implemented without 05, resilience verification pending). Translate lifecycle events and valid ticks into actions. Acceptance: bootstrap starts the socket once; actions update the appropriate slices; lifecycle independent of theme and React renders.
 - [x] **07 — Normalized market state** (02, 04). Implement typed ticker Records and granular selectors. Acceptance: new prices reflected immediately; unchanged records retain identity; previous price and direction correct; stable symbol ordering.
 
 ### Milestone 3 — User interface
