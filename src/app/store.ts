@@ -12,6 +12,7 @@ const rootReducer = combineReducers({
 export type RootState = ReturnType<typeof rootReducer>;
 
 export function createAppStore() {
+  // Redux exposes createStore under this alias without the deprecation warning.
   return legacy_createStore(rootReducer);
 }
 
