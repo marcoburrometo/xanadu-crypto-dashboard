@@ -1,4 +1,7 @@
-import { List, Map, Record } from 'immutable';
+import { List, Map, Record, type RecordOf } from 'immutable';
+import type { UnknownAction } from 'redux';
+import { DEFAULT_SYMBOLS } from '../../services/binance/binance.types';
+import { isTickerReceived } from './market.actions';
 
 export interface Ticker {
   price: number;
@@ -9,13 +12,46 @@ export interface Ticker {
   updateSequence: number;
 }
 
+export const TickerRecord = Record<Ticker>({
+  price: 0,
+  previousPrice: null,
+  change24h: 0,
+  volume24h: 0,
+  eventTime: 0,
+  updateSequence: 0,
+});
+
 export const MarketState = Record({
-  tickers: Map<string, Record<Ticker>>(),
-  symbols: List<string>(),
+  tickers: Map<string, RecordOf<Ticker>>(),
+  symbols: List<string>(DEFAULT_SYMBOLS),
 });
 
 export type MarketState = ReturnType<typeof MarketState>;
 
-export function marketReducer(state: MarketState = MarketState()): MarketState {
-  return state;
+export function marketReducer(
+  state: MarketState = MarketState(),
+  action: UnknownAction,
+): MarketState {
+  if (!isTickerReceived(action)) return state;
+
+  const { symbol, price, change24h, volume24h, eventTime } =
+    action.payload.ticker;
+  if (!state.symbols.includes(symbol)) return state;
+
+  const previous = state.tickers.get(symbol);
+  const priceChanged = previous !== undefined && previous.price !== price;
+  const ticker = (previous ?? TickerRecord()).merge({
+    price,
+    previousPrice: priceChanged
+      ? previous.price
+      : (previous?.previousPrice ?? null),
+    change24h,
+    volume24h,
+    eventTime,
+    updateSequence: previous
+      ? previous.updateSequence + Number(priceChanged)
+      : 0,
+  });
+
+  return state.set('tickers', state.tickers.set(symbol, ticker));
 }

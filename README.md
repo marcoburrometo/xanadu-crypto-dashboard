@@ -30,3 +30,7 @@ store. The live dashboard and broader test coverage will be added in later steps
 The Binance service parses combined-stream ticker messages and exposes an
 injectable WebSocket transport. It is not connected to the app yet; automatic
 reconnection and Redux integration are planned in subsequent steps.
+
+The market state keeps symbols in their configured order. For each ticker,
+`previousPrice` is the previous distinct price and `updateSequence` advances
+only when the price changes.
