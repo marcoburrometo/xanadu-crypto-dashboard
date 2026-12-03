@@ -68,16 +68,17 @@ export class BinanceWebSocket {
 
     const socket = this.socketFactory(this.url);
     this.socket = socket;
+
     socket.onopen = (event) => {
       if (this.socket === socket) this.options.onOpen?.(event);
+    };
+    socket.onerror = (event) => {
+      if (this.socket === socket) this.options.onError(event);
     };
     socket.onmessage = (event) => {
       if (this.socket !== socket) return;
       const ticker = parseBinanceTicker(event.data, this.symbols);
       if (ticker) this.options.onTicker(ticker);
-    };
-    socket.onerror = (event) => {
-      if (this.socket === socket) this.options.onError(event);
     };
     socket.onclose = (event) => {
       if (this.socket !== socket) return;

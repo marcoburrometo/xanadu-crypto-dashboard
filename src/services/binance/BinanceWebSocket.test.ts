@@ -108,15 +108,20 @@ describe('BinanceWebSocket', () => {
       .mockReturnValueOnce(second);
     const onTicker = vi.fn();
     const onClose = vi.fn();
+    const onOpen = vi.fn();
+    const onError = vi.fn();
     const service = new BinanceWebSocket({
       socketFactory,
       onTicker,
       onClose,
-      onError: vi.fn(),
+      onOpen,
+      onError,
     });
     service.connect();
     const staleMessage = first.onmessage;
     const staleClose = first.onclose;
+    const staleOpen = first.onopen;
+    const staleError = first.onerror;
 
     // CloseEvent is not available in Node; the callback only forwards the event.
     const closeEvent = new Event('close') as CloseEvent;
@@ -124,6 +129,8 @@ describe('BinanceWebSocket', () => {
     expect(onClose).toHaveBeenCalledWith(closeEvent);
     service.connect();
     staleClose?.(closeEvent);
+    staleOpen?.(new Event('open'));
+    staleError?.(new Event('error'));
     staleMessage?.(
       new MessageEvent('message', {
         data: JSON.stringify({
@@ -141,6 +148,8 @@ describe('BinanceWebSocket', () => {
     );
     expect(onClose).toHaveBeenCalledOnce();
     expect(onTicker).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
 
     service.dispose();
     service.dispose();
