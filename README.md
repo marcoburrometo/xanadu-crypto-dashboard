@@ -42,6 +42,10 @@ GitHub Actions runs these checks and end-to-end tests on pushes and pull request
 - The `src/services/binance` module manages the WebSocket connection to Binance and parses incoming messages to update the Redux store with real-time market data.
 - `parseBinanceTicker` uses the Zod schema to validate and transform incoming Binance ticker messages into a structured format suitable for updating the Redux store.
 
+## Screenshots
+![Mobile view](screenshots/mobile.png)
+![Desktop view](screenshots/desktop.png)
+
 
 ## What I mostly used AI for:
 - Building the initial plan with requirements and expected behavior/results
