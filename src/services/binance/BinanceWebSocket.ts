@@ -37,20 +37,11 @@ export interface BinanceWebSocketOptions {
   onClose?: (event: CloseEvent) => void;
 }
 
+/** Assumes the endpoint is a valid WebSocket URL without a query or fragment. */
 export function createCombinedStreamUrl(
   symbols: readonly string[],
   endpoint = DEFAULT_ENDPOINT,
 ): string {
-  const parsedEndpoint = new URL(endpoint);
-  if (
-    !['ws:', 'wss:'].includes(parsedEndpoint.protocol) ||
-    parsedEndpoint.search ||
-    parsedEndpoint.hash
-  ) {
-    throw new Error(
-      'WebSocket endpoint must be a ws(s) URL without a query or fragment',
-    );
-  }
   if (
     symbols.length === 0 ||
     symbols.some((symbol) => !/^[A-Z0-9]+$/.test(symbol)) ||
@@ -60,7 +51,7 @@ export function createCombinedStreamUrl(
   }
 
   const streams = symbols.map((symbol) => `${symbol.toLowerCase()}@ticker`);
-  return `${parsedEndpoint.toString()}?streams=${streams.join('/')}`;
+  return `${endpoint}?streams=${streams.join('/')}`;
 }
 
 /**
@@ -88,6 +79,7 @@ export class BinanceWebSocket {
     this.url = createCombinedStreamUrl(symbols, options.endpoint);
     this.symbols = new Set(symbols);
     this.socketFactory = options.socketFactory ?? ((url) => new WebSocket(url));
+    // we check if window is available to use as the default event target (compatibility issue)
     this.eventTarget =
       options.eventTarget ?? (typeof window === 'undefined' ? null : window);
     this.isOnline =

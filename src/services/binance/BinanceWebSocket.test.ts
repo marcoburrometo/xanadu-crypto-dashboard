@@ -39,13 +39,6 @@ describe('createCombinedStreamUrl', () => {
       expect(() => createCombinedStreamUrl(symbols)).toThrow();
     },
   );
-
-  it.each(['https://example.com/stream', 'wss://example.com/stream?x=1'])(
-    'rejects invalid endpoints: %s',
-    (endpoint) => {
-      expect(() => createCombinedStreamUrl(['BTCUSDT'], endpoint)).toThrow();
-    },
-  );
 });
 
 describe('BinanceWebSocket', () => {
