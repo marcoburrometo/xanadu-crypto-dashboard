@@ -47,6 +47,14 @@ GitHub Actions runs these checks and end-to-end tests on pushes and pull request
 - The store integrates with the Binance WebSocket service to receive and process ticker messages. Ideally, a different service might be used for other data sources, keeping the store decoupled from specific implementations.
 - Middleware is used to transform and validate incoming messages before updating the store, ensuring data consistency and type safety.
 
+## Performance considerations
+- State management is optimized to handle frequent real-time updates from the Binance WebSocket without causing unnecessary re-renders. using memoization techniques and selective updates to minimize component re-renders.
+- I preferred using css for breakpoints and the flashing animations, not using JavaScript for these purposes.
+
+## Future improvements
+- Implement additional data sources.
+- Improve UI/UX, adding the possibility to expand market rows for more detailed information/charts/insights, using what binance provides.
+
 ## Screenshots
 ![Mobile view](screenshots/mobile.png)
 ![Desktop view](screenshots/desktop.png)
