@@ -17,6 +17,7 @@ function createSocket(): SocketTransport {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -233,19 +234,25 @@ describe('BinanceWebSocket', () => {
   });
 
   it('calls browser timers with the global object as their receiver', () => {
+    vi.useFakeTimers();
     const setTimer = vi.spyOn(globalThis, 'setTimeout');
     const clearTimer = vi.spyOn(globalThis, 'clearTimeout');
+    const socket = createSocket();
     const service = new BinanceWebSocket({
-      socketFactory: vi.fn(createSocket),
+      socketFactory: vi.fn(() => socket),
       onTicker: vi.fn(),
       onError: vi.fn(),
       eventTarget: null,
     });
 
     service.connect();
-    expect(setTimer.mock.contexts[0]).toBe(globalThis);
+    socket.onclose?.(new Event('close') as CloseEvent);
     service.dispose();
-    expect(clearTimer.mock.contexts[0]).toBe(globalThis);
+
+    expect(setTimer).toHaveBeenCalledTimes(2);
+    expect(clearTimer).toHaveBeenCalledTimes(2);
+    expect(setTimer.mock.contexts).toEqual([globalThis, globalThis]);
+    expect(clearTimer.mock.contexts).toEqual([globalThis, globalThis]);
   });
 
   it('pauses while offline and reconnects immediately when the browser is online', () => {

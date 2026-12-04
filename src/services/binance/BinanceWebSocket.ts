@@ -154,7 +154,7 @@ export class BinanceWebSocket {
     }
 
     this.socket = socket;
-    this.connectionTimer = setTimeout(
+    this.connectionTimer = globalThis.setTimeout(
       () =>
         this.failSocket(socket, new Error('WebSocket connection timed out')),
       this.options.connectionTimeoutMs ?? CONNECTION_TIMEOUT_MS,
@@ -205,7 +205,7 @@ export class BinanceWebSocket {
     const random = Math.min(Math.max(this.random(), 0), 0.999999999);
     const delay = Math.floor(random * ceiling);
     this.options.onRetry?.(this.retryCount, delay);
-    this.retryTimer = setTimeout(() => {
+    this.retryTimer = globalThis.setTimeout(() => {
       this.retryTimer = null;
       this.openSocket();
     }, delay);
@@ -213,13 +213,13 @@ export class BinanceWebSocket {
 
   private clearConnectionTimer(): void {
     if (this.connectionTimer === null) return;
-    clearTimeout(this.connectionTimer);
+    globalThis.clearTimeout(this.connectionTimer);
     this.connectionTimer = null;
   }
 
   private clearRetryTimer(): void {
     if (this.retryTimer === null) return;
-    clearTimeout(this.retryTimer);
+    globalThis.clearTimeout(this.retryTimer);
     this.retryTimer = null;
   }
 
