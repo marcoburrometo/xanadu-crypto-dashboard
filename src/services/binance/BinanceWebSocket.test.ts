@@ -4,7 +4,7 @@ import {
   createCombinedStreamUrl,
   type SocketTransport,
 } from './BinanceWebSocket';
-import { DEFAULT_SYMBOLS } from './binance.types';
+import { DEFAULT_SYMBOLS } from './binance.config';
 
 function createSocket(): SocketTransport {
   return {

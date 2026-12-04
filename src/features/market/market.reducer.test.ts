@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAppStore } from '../../app/store';
-import { DEFAULT_SYMBOLS } from '../../services/binance/binance.types';
+import { DEFAULT_SYMBOLS } from '../../services/binance/binance.config';
 import { tickerReceived } from './market.actions';
 import { selectSymbols, selectTicker } from './market.selectors';
 

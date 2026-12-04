@@ -1,6 +1,6 @@
 import { List, Map, Record, type RecordOf } from 'immutable';
 import type { UnknownAction } from 'redux';
-import { DEFAULT_SYMBOLS } from '../../services/binance/binance.types';
+import { DEFAULT_SYMBOLS } from '../../services/binance/binance.config';
 import { isTickerReceived } from './market.actions';
 
 export interface Ticker {

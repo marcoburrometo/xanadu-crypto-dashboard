@@ -42,6 +42,8 @@ The stream URL and payload parsing follow Binance's
 The parser reads the last price (`c`), 24-hour price change (`p`), percentage
 change (`P`), and quote-asset volume (`q`) from the combined stream. These
 statistics use a rolling 24-hour window, not a calendar day.
+The default endpoint, symbols, and connection timing are defined in
+`src/services/binance/binance.config.ts`.
 
 On Safari for macOS, offline detection may not work when Wi-Fi is disabled:
 `navigator.onLine` can remain `true`, so the app shows "Retrying" instead of

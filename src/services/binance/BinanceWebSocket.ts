@@ -1,7 +1,12 @@
+import {
+  CONNECTION_TIMEOUT_MS,
+  DEFAULT_ENDPOINT,
+  DEFAULT_SYMBOLS,
+  RETRY_BASE_MS,
+  RETRY_MAX_MS,
+} from './binance.config';
 import { parseBinanceTicker } from './binance.parser';
-import { DEFAULT_SYMBOLS, type BinanceTicker } from './binance.types';
-
-const DEFAULT_ENDPOINT = 'wss://stream.binance.com:9443/stream';
+import type { BinanceTicker } from './binance.types';
 
 export interface SocketTransport {
   onopen: ((event: Event) => void) | null;
@@ -31,10 +36,6 @@ export interface BinanceWebSocketOptions {
   onError: (error: unknown) => void;
   onClose?: (event: CloseEvent) => void;
 }
-
-const CONNECTION_TIMEOUT_MS = 10_000;
-const RETRY_BASE_MS = 1_000;
-const RETRY_MAX_MS = 30_000;
 
 export function createCombinedStreamUrl(
   symbols: readonly string[],
