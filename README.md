@@ -37,6 +37,12 @@ remain visible while the connection recovers. The interface distinguishes
 browser-reported offline status from a failed Binance connection; browser
 network status alone does not guarantee Binance is reachable.
 
+The stream URL and payload parsing follow Binance's
+[individual symbol ticker stream documentation](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~#ticker).
+The parser reads the last price (`c`), 24-hour price change (`p`), percentage
+change (`P`), and quote-asset volume (`q`) from the combined stream. These
+statistics use a rolling 24-hour window, not a calendar day.
+
 On Safari for macOS, offline detection may not work when Wi-Fi is disabled:
 `navigator.onLine` can remain `true`, so the app shows "Retrying" instead of
 "Offline" and continues attempting to reconnect.

@@ -16,6 +16,10 @@ function parseNumber(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/**
+ * Parses a combined-stream ticker using Binance's 24-hour ticker fields.
+ * @see https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~#ticker
+ */
 export function parseBinanceTicker(
   message: unknown,
   allowedSymbols: ReadonlySet<string>,

@@ -65,6 +65,7 @@ export function createCombinedStreamUrl(
 /**
  * Manages one Binance combined stream and reconnects after failures.
  * Retries pause while offline and use capped exponential backoff with jitter.
+ * @see https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~#ticker
  */
 export class BinanceWebSocket {
   private readonly url: string;
