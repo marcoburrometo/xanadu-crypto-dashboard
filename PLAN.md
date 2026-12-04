@@ -145,7 +145,7 @@ Each numbered item is a proposed GitHub issue. Complete dependencies first; open
 - [ ] **09 — Optimized market table** (07, 08). Build memoized rows, price/change cells and formatting helpers. Acceptance: isolated ticker update does not rerender unrelated rows or reorder symbols; missing values shown clearly.
 - [x] **10 — Price flash engine** (09). Implement cancellable 300 ms green/red animations. Acceptance verified: correct direction; initial/unchanged values do not flash; rapid consecutive updates restart cleanly; cleanup and reduced motion supported.
 - [ ] **11 — Connection indicator** (06, 08). Display required connection states and stale-data feedback. Acceptance: correct transitions during connect, failure and retry; readable without color alone; last prices retained.
-- [ ] **12 — Asset pinning** (02, 09). Add toggle actions, stable derived ordering and persistence. Acceptance: pinned assets move to top; unpin restores baseline order; survives reload; invalid storage handled; keyboard accessible.
+- [x] **12 — Asset pinning** (02, 09). Add toggle actions, stable derived ordering and persistence. Acceptance verified: pinned assets move to top; unpin restores baseline order; survives reload; invalid storage handled; keyboard accessible.
 - [ ] **13 — Multi-brand engine** (08, 12). Add ProTrader and CryptoFun tokens and switcher. Acceptance: visually distinct brands; no reconnect, Redux reset or unnecessary remount; preference survives reload; focus and contrast verified.
 
 ### Milestone 4 — Quality assurance

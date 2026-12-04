@@ -1,4 +1,5 @@
 import { applyMiddleware, combineReducers, legacy_createStore } from 'redux';
+import { Set } from 'immutable';
 import type { ConnectionAction } from '../features/connection/connection.actions';
 import { connectionReducer } from '../features/connection/connection.reducer';
 import { createWebSocketMiddleware } from '../features/connection/websocket.middleware';
@@ -7,8 +8,15 @@ import { marketReducer } from '../features/market/market.reducer';
 import {
   preferencesReducer,
   type BrandSelectedAction,
+  type PinToggledAction,
+  PreferencesState,
 } from '../features/preferences/preferences.reducer';
 import type { SocketTransport } from '../services/binance/BinanceWebSocket';
+import {
+  readPinnedSymbols,
+  savePinnedSymbols,
+  type PreferencesStorage,
+} from '../services/storage/preferences.storage';
 
 const rootReducer = combineReducers({
   market: marketReducer,
@@ -18,16 +26,40 @@ const rootReducer = combineReducers({
 
 export type RootState = ReturnType<typeof rootReducer>;
 export type AppAction =
-  ConnectionAction | TickerReceivedAction | BrandSelectedAction;
+  | ConnectionAction
+  | TickerReceivedAction
+  | BrandSelectedAction
+  | PinToggledAction;
 
 export function createAppStore(
   socketFactory?: (url: string) => SocketTransport,
+  storage?: PreferencesStorage,
 ) {
+  const initialState = rootReducer(undefined, { type: '@@app/init' });
+  if (storage) {
+    initialState.preferences = PreferencesState({
+      pinnedSymbols: Set(readPinnedSymbols(storage)),
+    });
+  }
+
   // Redux exposes createStore under this alias without the deprecation warning.
-  return legacy_createStore<RootState, AppAction>(
+  const store = legacy_createStore<RootState, AppAction>(
     rootReducer,
+    initialState,
     applyMiddleware(createWebSocketMiddleware(socketFactory)),
   );
+
+  if (storage) {
+    let pinnedSymbols = store.getState().preferences.pinnedSymbols;
+    store.subscribe(() => {
+      const current = store.getState().preferences.pinnedSymbols;
+      if (current === pinnedSymbols) return;
+      pinnedSymbols = current;
+      savePinnedSymbols(storage, current.toArray());
+    });
+  }
+
+  return store;
 }
 
 export type AppStore = ReturnType<typeof createAppStore>;

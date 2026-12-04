@@ -1,10 +1,12 @@
+import { useMemo } from 'react';
 import { useAppSelector } from '../../../app/hooks';
-import { selectSymbols } from '../market.selectors';
+import { createSelectOrderedSymbols } from '../market.selectors';
 import { MarketRow } from './MarketRow';
 import styles from './MarketTable.module.scss';
 
 export function MarketTable() {
-  const symbols = useAppSelector(selectSymbols);
+  const selectOrderedSymbols = useMemo(createSelectOrderedSymbols, []);
+  const symbols = useAppSelector(selectOrderedSymbols);
 
   return (
     <div className={styles.tableContainer}>

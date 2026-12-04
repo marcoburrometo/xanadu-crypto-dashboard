@@ -54,7 +54,10 @@ On Safari for macOS, offline detection may not work when Wi-Fi is disabled:
 
 The market state keeps symbols in their configured order. For each ticker,
 `previousPrice` is the previous distinct price and `updateSequence` advances
-only when the price changes.
+only when the price changes. Starred pairs appear first and are saved in
+browser local storage; each group retains the configured order. If storage is
+unavailable, pins remain available for the current session and an error is
+logged.
 
 The current interface is a preliminary market preview: it shows connection
 status and received prices, changes, and volumes. Price cells flash for 300 ms
