@@ -60,6 +60,36 @@
   color: #a72c2c;
 }
 
+.priceUp,
+.priceDown {
+  animation: priceFlash 300ms ease-out;
+}
+
+.priceUp {
+  --price-flash-color: #c8eed8;
+}
+
+.priceDown {
+  --price-flash-color: #f9d5d5;
+}
+
+@keyframes priceFlash {
+  from {
+    background-color: var(--price-flash-color);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .priceUp,
+  .priceDown {
+    animation-timing-function: steps(1, end);
+  }
+}
+
 @media (max-width: 600px) {
   .table th,
   .table td {

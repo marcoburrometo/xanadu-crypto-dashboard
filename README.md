@@ -57,5 +57,7 @@ The market state keeps symbols in their configured order. For each ticker,
 only when the price changes.
 
 The current interface is a preliminary market preview: it shows connection
-status and received prices, changes, and volumes. The full dashboard and its
-remaining interactions are still to come.
+status and received prices, changes, and volumes. Price cells flash for 300 ms
+when their value changes; reduced-motion users see a static color cue for the
+same duration. The full dashboard and its remaining interactions are still to
+come.

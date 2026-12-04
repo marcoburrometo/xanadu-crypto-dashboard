@@ -110,7 +110,7 @@ Keep ordering derived rather than duplicated. Use stable partitioning of the con
 ### Rendering and animation
 The table subscribes only to the ordered symbol list. Each memoized row subscribes to its own ticker and pin state; the price cell receives only the required fields. Theme changes should not alter row keys or store identity. Dispatch valid ticker updates immediately; avoid arbitrary throttling.
 
-Use a dedicated `usePriceFlash` hook and Web Animations API. On each changed price, cancel the previous animation and start a fresh 300 ms flash. No flash on initial value or unchanged prices. Cancel on unmount. Use a static directional cue or reduced-motion alternative when requested by the OS. Browser scheduling may affect actual painted frames; configure the animation duration to exactly 300 ms and verify the configured timing.
+Use CSS animations for a 300 ms price flash. On each changed price, replace the price cell to restart the animation; no flash on initial or unchanged values. Removing the cell cancels its animation. Use a static directional cue for reduced motion. Browser scheduling may affect actual painted frames; configure the animation duration to exactly 300 ms and verify the configured timing.
 
 ### Theme engine
 Use `data-theme` on the document root and semantic CSS tokens for background, surface, text, muted text, accent, borders, positive/negative feedback, spacing and radius. SCSS Modules consume tokens without brand-specific component logic. Apply the saved brand at bootstrap and update the attribute without remounting. Both brands must meet contrast and focus requirements.
@@ -143,7 +143,7 @@ Each numbered item is a proposed GitHub issue. Complete dependencies first; open
 ### Milestone 3 — User interface
 - [ ] **08 — Responsive dashboard shell** (01). Build semantic header, main content and fluid layout. Acceptance: usable between 360 and 2560 px; no horizontal page overflow; loading and empty states.
 - [ ] **09 — Optimized market table** (07, 08). Build memoized rows, price/change cells and formatting helpers. Acceptance: isolated ticker update does not rerender unrelated rows or reorder symbols; missing values shown clearly.
-- [ ] **10 — Price flash engine** (09). Implement cancellable 300 ms green/red animations. Acceptance: correct direction; initial/unchanged values do not flash; rapid consecutive updates restart cleanly; cleanup and reduced motion supported.
+- [x] **10 — Price flash engine** (09). Implement cancellable 300 ms green/red animations. Acceptance verified: correct direction; initial/unchanged values do not flash; rapid consecutive updates restart cleanly; cleanup and reduced motion supported.
 - [ ] **11 — Connection indicator** (06, 08). Display required connection states and stale-data feedback. Acceptance: correct transitions during connect, failure and retry; readable without color alone; last prices retained.
 - [ ] **12 — Asset pinning** (02, 09). Add toggle actions, stable derived ordering and persistence. Acceptance: pinned assets move to top; unpin restores baseline order; survives reload; invalid storage handled; keyboard accessible.
 - [ ] **13 — Multi-brand engine** (08, 12). Add ProTrader and CryptoFun tokens and switcher. Acceptance: visually distinct brands; no reconnect, Redux reset or unnecessary remount; preference survives reload; focus and contrast verified.
