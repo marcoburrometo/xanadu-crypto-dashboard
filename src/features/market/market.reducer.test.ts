@@ -69,4 +69,13 @@ describe('market state', () => {
     store.dispatch(tickerReceived({ ...btc, symbol: 'UNKNOWN' }, 1001));
     expect(store.getState().market).toBe(previous);
   });
+
+  it('ignores ticker actions with non-finite numeric values', () => {
+    const store = createAppStore();
+    const previous = store.getState();
+
+    store.dispatch(tickerReceived({ ...btc, price: Infinity }, 1001));
+
+    expect(store.getState()).toBe(previous);
+  });
 });

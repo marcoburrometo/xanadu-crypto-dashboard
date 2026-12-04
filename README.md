@@ -26,8 +26,9 @@ npm run build
 Run `npm run format` to format the project. The app uses a Redux store with
 Immutable.js slice state; each call to `createAppStore` creates an independent
 store. The store dispatch and middleware use the app's action union, while
-reducers accept unknown Redux actions. The live dashboard and broader test
-coverage will be added in later steps.
+reducers accept unknown Redux actions. Ticker action payloads and Binance
+messages are validated with Zod. The live dashboard and broader test coverage
+will be added in later steps.
 
 The Binance service parses combined-stream ticker messages and exposes an
 injectable WebSocket transport. The Redux middleware starts it once at

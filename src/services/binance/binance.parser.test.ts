@@ -32,6 +32,18 @@ describe('parseBinanceTicker', () => {
     ).toMatchObject({ priceChange24h: -2245.1234 });
   });
 
+  it('accepts signed decimals and scientific notation', () => {
+    const data = { ...valid.data, c: '+.5', P: '1.', q: '1e-2', p: '-2E+1' };
+    expect(
+      parseBinanceTicker(JSON.stringify({ ...valid, data }), symbols),
+    ).toMatchObject({
+      price: 0.5,
+      change24h: 1,
+      volume24h: 0.01,
+      priceChange24h: -20,
+    });
+  });
+
   it.each([
     'not json',
     'null',
@@ -41,6 +53,8 @@ describe('parseBinanceTicker', () => {
     JSON.stringify({ ...valid, data: { ...valid.data, e: 'trade' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, E: '123' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, E: -1 } }),
+    JSON.stringify({ ...valid, data: { ...valid.data, E: 1.5 } }),
+    JSON.stringify({ ...valid, data: { ...valid.data, E: 9007199254740992 } }),
     JSON.stringify({ ...valid, data: { ...valid.data, c: '' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, c: 'Infinity' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, P: '1e999' } }),

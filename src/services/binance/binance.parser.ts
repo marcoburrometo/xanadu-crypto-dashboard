@@ -1,20 +1,24 @@
+import { z } from 'zod';
 import type { BinanceTicker } from './binance.types';
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+const decimal = z
+  .string()
+  .regex(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i)
+  .transform(Number)
+  .pipe(z.number());
 
-function parseNumber(value: unknown): number | null {
-  if (
-    typeof value !== 'string' ||
-    !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)
-  ) {
-    return null;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-}
+const tickerMessageSchema = z.object({
+  stream: z.string(),
+  data: z.object({
+    e: z.literal('24hrTicker'),
+    E: z.number().int().nonnegative(),
+    s: z.string(),
+    c: decimal,
+    P: decimal,
+    q: decimal,
+    p: decimal.optional(),
+  }),
+});
 
 /**
  * Parses a combined-stream ticker using Binance's 24-hour ticker fields.
@@ -34,41 +38,24 @@ export function parseBinanceTicker(
     throw error;
   }
 
-  if (!isObject(envelope) || !isObject(envelope.data)) return null;
-  const { stream, data } = envelope;
-  const { s: symbol, e: eventType, E: eventTime } = data;
+  const parsed = tickerMessageSchema.safeParse(envelope);
+  if (!parsed.success) return null;
 
+  const { stream, data } = parsed.data;
+  const { s: symbol, E: eventTime } = data;
   if (
-    typeof symbol !== 'string' ||
     !allowedSymbols.has(symbol) ||
-    stream !== `${symbol.toLowerCase()}@ticker` ||
-    eventType !== '24hrTicker' ||
-    typeof eventTime !== 'number' ||
-    !Number.isSafeInteger(eventTime) ||
-    eventTime < 0
-  ) {
-    return null;
-  }
-
-  const price = parseNumber(data.c);
-  const change24h = parseNumber(data.P);
-  const volume24h = parseNumber(data.q);
-  const priceChange24h = data.p === undefined ? undefined : parseNumber(data.p);
-  if (
-    price === null ||
-    change24h === null ||
-    volume24h === null ||
-    priceChange24h === null
+    stream !== `${symbol.toLowerCase()}@ticker`
   ) {
     return null;
   }
 
   return {
     symbol,
-    price,
-    change24h,
-    ...(priceChange24h === undefined ? {} : { priceChange24h }),
-    volume24h,
+    price: data.c,
+    change24h: data.P,
+    ...(data.p === undefined ? {} : { priceChange24h: data.p }),
+    volume24h: data.q,
     eventTime,
   };
 }
