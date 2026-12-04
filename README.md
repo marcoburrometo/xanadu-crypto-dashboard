@@ -30,8 +30,10 @@ store. The live dashboard and broader test coverage will be added in later steps
 The Binance service parses combined-stream ticker messages and exposes an
 injectable WebSocket transport. The Redux middleware starts it once at
 bootstrap, updates connection and market state, and disposes it on development
-hot reload. Automatic reconnection is not implemented yet: after a disconnect,
-the last prices remain in state, but no further updates arrive.
+hot reload. It times out stalled handshakes and retries closed or failed
+connections with capped exponential backoff and jitter. Retries pause while
+offline and resume when the browser reports an online connection. Last prices
+remain visible while the connection recovers.
 
 The market state keeps symbols in their configured order. For each ticker,
 `previousPrice` is the previous distinct price and `updateSequence` advances

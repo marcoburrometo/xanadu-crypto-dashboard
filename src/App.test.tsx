@@ -47,4 +47,17 @@ describe('market preview', () => {
     expect(html).toContain('Disconnected');
     expect(html).toContain('Prices may be out of date');
   });
+
+  it('explains that prices may be stale while reconnecting', () => {
+    const store = createAppStore();
+    store.dispatch(connectionStatusChanged('retrying', 2));
+    const html = renderToStaticMarkup(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    expect(html).toContain('Retrying');
+    expect(html).toContain('Reconnecting automatically');
+  });
 });

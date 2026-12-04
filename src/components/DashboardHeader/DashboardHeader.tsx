@@ -5,6 +5,7 @@ import styles from './DashboardHeader.module.scss';
 const statusLabels = {
   connecting: 'Connecting',
   connected: 'Connected',
+  retrying: 'Retrying',
   disconnected: 'Disconnected',
 } as const;
 
@@ -30,6 +31,11 @@ export function DashboardHeader() {
       {status === 'disconnected' && (
         <p className={styles.notice}>
           Prices may be out of date. Refresh the page to connect again.
+        </p>
+      )}
+      {status === 'retrying' && (
+        <p className={styles.notice}>
+          Prices may be out of date. Reconnecting automatically…
         </p>
       )}
     </>

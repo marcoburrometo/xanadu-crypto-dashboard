@@ -19,16 +19,15 @@ export function createWebSocketMiddleware(
       store.dispatch(connectionStatusChanged('connecting'));
       service = new BinanceWebSocket({
         socketFactory,
-        onOpen: () => store.dispatch(connectionStatusChanged('connected')),
+        onConnecting: () =>
+          store.dispatch(connectionStatusChanged('connecting')),
+        onOpen: () => store.dispatch(connectionStatusChanged('connected', 0)),
         onTicker: (ticker) =>
           store.dispatch(tickerReceived(ticker, Date.now())),
+        onRetry: (retryCount) =>
+          store.dispatch(connectionStatusChanged('retrying', retryCount)),
         onError: (event) => {
           console.error('Binance WebSocket error', event);
-          store.dispatch(connectionStatusChanged('disconnected'));
-        },
-        onClose: () => {
-          service = null;
-          store.dispatch(connectionStatusChanged('disconnected'));
         },
       });
 
@@ -44,7 +43,7 @@ export function createWebSocketMiddleware(
     if (action.type === 'connection/stop') {
       service?.dispose();
       service = null;
-      store.dispatch(connectionStatusChanged('disconnected'));
+      store.dispatch(connectionStatusChanged('disconnected', 0));
     }
 
     return result;

@@ -16,6 +16,7 @@ function createSocket(): SocketTransport {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('WebSocket middleware', () => {
@@ -62,9 +63,14 @@ describe('WebSocket middleware', () => {
     expect(store.getState().market.tickers.get('BTCUSDT')).toBe(ticker);
   });
 
-  it('reports an error and does not retry after an unexpected close', () => {
+  it('reports an error, enters retrying state and retries after an unexpected close', () => {
+    vi.useFakeTimers();
     const socket = createSocket();
-    const factory = vi.fn(() => socket);
+    const retrySocket = createSocket();
+    const factory = vi
+      .fn()
+      .mockReturnValueOnce(socket)
+      .mockReturnValueOnce(retrySocket);
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const store = createAppStore(factory);
     store.dispatch(startConnection());
@@ -72,26 +78,40 @@ describe('WebSocket middleware', () => {
 
     socket.onerror?.(new Event('error'));
     expect(logError).toHaveBeenCalledOnce();
-    expect(store.getState().connection.status).toBe('disconnected');
-
-    socket.onclose?.(new Event('close') as CloseEvent);
-    expect(store.getState().connection.status).toBe('disconnected');
+    expect(store.getState().connection.status).toBe('retrying');
+    expect(store.getState().connection.retryCount).toBe(1);
     expect(factory).toHaveBeenCalledOnce();
+
+    vi.runOnlyPendingTimers();
+    expect(factory).toHaveBeenCalledTimes(2);
+    expect(store.getState().connection.status).toBe('connecting');
+    retrySocket.onopen?.(new Event('open'));
+    expect(store.getState().connection.status).toBe('connected');
+    expect(store.getState().connection.retryCount).toBe(0);
+    store.dispatch(stopConnection());
+    expect(retrySocket.close).toHaveBeenCalledOnce();
   });
 
-  it('reports synchronous connection failures without crashing bootstrap', () => {
+  it('reports synchronous socket factory failures and retries', () => {
+    vi.useFakeTimers();
     const error = new Error('Socket unavailable');
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const store = createAppStore(() => {
-      throw error;
-    });
+    const retrySocket = createSocket();
+    const factory = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw error;
+      })
+      .mockReturnValueOnce(retrySocket);
+    const store = createAppStore(factory);
 
     expect(() => store.dispatch(startConnection())).not.toThrow();
-    expect(store.getState().connection.status).toBe('disconnected');
-    expect(logError).toHaveBeenCalledWith(
-      'Unable to start Binance WebSocket',
-      error,
-    );
+    expect(store.getState().connection.status).toBe('retrying');
+    expect(store.getState().connection.retryCount).toBe(1);
+    expect(logError).toHaveBeenCalledWith('Binance WebSocket error', error);
+    vi.runOnlyPendingTimers();
+    expect(factory).toHaveBeenCalledTimes(2);
+    store.dispatch(stopConnection());
   });
 
   it('owns independent socket connections for independent stores', () => {

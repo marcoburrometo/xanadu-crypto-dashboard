@@ -2,7 +2,8 @@ import { Record } from 'immutable';
 import type { UnknownAction } from 'redux';
 import { isTickerReceived } from '../market/market.actions';
 
-export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
+export type ConnectionStatus =
+  'connecting' | 'connected' | 'retrying' | 'disconnected';
 
 export const ConnectionState = Record({
   status: 'disconnected' as ConnectionStatus,
@@ -18,11 +19,21 @@ export function connectionReducer(
 ): ConnectionState {
   if (
     action.type === 'connection/statusChanged' &&
-    (action.payload === 'connecting' ||
-      action.payload === 'connected' ||
-      action.payload === 'disconnected')
+    typeof action.payload === 'object' &&
+    action.payload !== null &&
+    'status' in action.payload &&
+    (action.payload.status === 'connecting' ||
+      action.payload.status === 'connected' ||
+      action.payload.status === 'retrying' ||
+      action.payload.status === 'disconnected')
   ) {
-    return state.set('status', action.payload);
+    const nextState = state.set('status', action.payload.status);
+    return 'retryCount' in action.payload &&
+      typeof action.payload.retryCount === 'number' &&
+      Number.isSafeInteger(action.payload.retryCount) &&
+      action.payload.retryCount >= 0
+      ? nextState.set('retryCount', action.payload.retryCount)
+      : nextState;
   }
   if (isTickerReceived(action)) {
     return state.set('lastMessageAt', action.payload.receivedAt);
