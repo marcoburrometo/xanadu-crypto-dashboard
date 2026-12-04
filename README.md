@@ -28,6 +28,7 @@ npm run test:e2e
 
 The end-to-end tests start a local Vite server and simulate Binance WebSocket
 messages, so they do not depend on live market data.
+GitHub Actions runs these checks and end-to-end tests on pushes and pull requests.
 
 ## Project structure
 - `src/features/market`: Contains the main market components, including `MarketRow` and related logic.
