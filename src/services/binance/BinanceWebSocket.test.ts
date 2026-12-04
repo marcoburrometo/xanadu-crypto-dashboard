@@ -239,6 +239,22 @@ describe('BinanceWebSocket', () => {
     service.dispose();
   });
 
+  it('calls browser timers with the global object as their receiver', () => {
+    const setTimer = vi.spyOn(globalThis, 'setTimeout');
+    const clearTimer = vi.spyOn(globalThis, 'clearTimeout');
+    const service = new BinanceWebSocket({
+      socketFactory: vi.fn(createSocket),
+      onTicker: vi.fn(),
+      onError: vi.fn(),
+      eventTarget: null,
+    });
+
+    service.connect();
+    expect(setTimer.mock.contexts[0]).toBe(globalThis);
+    service.dispose();
+    expect(clearTimer.mock.contexts[0]).toBe(globalThis);
+  });
+
   it('pauses while offline and reconnects immediately when the browser is online', () => {
     const network = new EventTarget();
     let online = false;

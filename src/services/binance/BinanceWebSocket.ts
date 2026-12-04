@@ -15,13 +15,11 @@ export interface BinanceWebSocketOptions {
   symbols?: readonly string[];
   endpoint?: string;
   socketFactory?: (url: string) => SocketTransport;
-  eventTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;
+  eventTarget?: Pick<
+    EventTarget,
+    'addEventListener' | 'removeEventListener'
+  > | null;
   isOnline?: () => boolean;
-  setTimer?: (
-    callback: () => void,
-    delayMs: number,
-  ) => ReturnType<typeof setTimeout>;
-  clearTimer?: (timer: ReturnType<typeof setTimeout>) => void;
   random?: () => number;
   connectionTimeoutMs?: number;
   retryBaseMs?: number;
@@ -64,23 +62,24 @@ export function createCombinedStreamUrl(
   return `${parsedEndpoint.toString()}?streams=${streams.join('/')}`;
 }
 
+/**
+ * Manages one Binance combined stream and reconnects after failures.
+ * Retries pause while offline and use capped exponential backoff with jitter.
+ */
 export class BinanceWebSocket {
   private readonly url: string;
   private readonly symbols: ReadonlySet<string>;
   private readonly socketFactory: (url: string) => SocketTransport;
-  private readonly eventTarget: BinanceWebSocketOptions['eventTarget'];
+  private readonly eventTarget: NonNullable<
+    BinanceWebSocketOptions['eventTarget']
+  > | null;
   private readonly isOnline: () => boolean;
-  private readonly setTimer: NonNullable<BinanceWebSocketOptions['setTimer']>;
-  private readonly clearTimer: NonNullable<
-    BinanceWebSocketOptions['clearTimer']
-  >;
   private readonly random: () => number;
   private socket: SocketTransport | null = null;
   private connectionTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryCount = 0;
-  private started = false;
-  private disposed = false;
+  private lifecycle: 'idle' | 'running' | 'disposed' = 'idle';
 
   constructor(private readonly options: BinanceWebSocketOptions) {
     const symbols = options.symbols ?? DEFAULT_SYMBOLS;
@@ -88,25 +87,23 @@ export class BinanceWebSocket {
     this.symbols = new Set(symbols);
     this.socketFactory = options.socketFactory ?? ((url) => new WebSocket(url));
     this.eventTarget =
-      options.eventTarget === undefined
-        ? typeof window === 'undefined'
-          ? null
-          : window
-        : options.eventTarget;
+      options.eventTarget ?? (typeof window === 'undefined' ? null : window);
     this.isOnline =
       options.isOnline ??
       (() => typeof navigator === 'undefined' || navigator.onLine !== false);
-    this.setTimer = options.setTimer ?? setTimeout;
-    this.clearTimer = options.clearTimer ?? clearTimeout;
     this.random = options.random ?? Math.random;
   }
 
+  /**
+   * Starts the connection and network listeners. Repeated calls are ignored.
+   * @throws If the service has already been disposed.
+   */
   connect(): void {
-    if (this.disposed)
+    if (this.lifecycle === 'disposed')
       throw new Error('Cannot connect a disposed WebSocket service');
-    if (this.started) return;
+    if (this.lifecycle === 'running') return;
 
-    this.started = true;
+    this.lifecycle = 'running';
     this.eventTarget?.addEventListener('online', this.handleOnline);
     this.eventTarget?.addEventListener('offline', this.handleOffline);
     if (this.isOnline()) {
@@ -116,46 +113,36 @@ export class BinanceWebSocket {
     }
   }
 
+  /**
+   * Permanently stops the service, clears timers and closes the active socket.
+   */
   dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    this.started = false;
+    if (this.lifecycle === 'disposed') return;
+    this.lifecycle = 'disposed';
     this.eventTarget?.removeEventListener('online', this.handleOnline);
     this.eventTarget?.removeEventListener('offline', this.handleOffline);
     this.clearConnectionTimer();
     this.clearRetryTimer();
 
-    const socket = this.socket;
-    this.socket = null;
-    if (socket) {
-      this.detachSocket(socket);
-      socket.close();
-    }
+    if (this.socket) this.releaseSocket(this.socket, true);
   }
 
   private readonly handleOnline = () => {
-    if (!this.started || this.disposed || this.socket || this.retryTimer)
-      return;
+    if (this.lifecycle !== 'running' || this.socket || this.retryTimer) return;
     this.openSocket();
   };
 
   private readonly handleOffline = () => {
-    if (!this.started || this.disposed) return;
+    if (this.lifecycle !== 'running') return;
     this.clearRetryTimer();
 
-    const socket = this.socket;
-    if (socket) {
-      this.clearConnectionTimer();
-      this.socket = null;
-      this.detachSocket(socket);
-      socket.close();
-    }
+    if (this.socket) this.releaseSocket(this.socket, true);
 
     this.options.onRetry?.(this.retryCount, null);
   };
 
   private openSocket(): void {
-    if (!this.started || this.disposed || this.socket) return;
+    if (this.lifecycle !== 'running' || this.socket) return;
     if (!this.isOnline()) {
       this.options.onRetry?.(this.retryCount, null);
       return;
@@ -173,7 +160,7 @@ export class BinanceWebSocket {
     }
 
     this.socket = socket;
-    this.connectionTimer = this.setTimer(
+    this.connectionTimer = setTimeout(
       () =>
         this.failSocket(socket, new Error('WebSocket connection timed out')),
       this.options.connectionTimeoutMs ?? CONNECTION_TIMEOUT_MS,
@@ -194,26 +181,21 @@ export class BinanceWebSocket {
       if (ticker) this.options.onTicker(ticker);
     };
     socket.onclose = (event) => {
-      if (this.socket !== socket) return;
-      this.clearConnectionTimer();
-      this.socket = null;
+      if (!this.releaseSocket(socket)) return;
       this.options.onClose?.(event);
       this.scheduleRetry();
     };
   }
 
   private failSocket(socket: SocketTransport, error: unknown): void {
-    if (this.socket !== socket) return;
-    this.clearConnectionTimer();
-    this.socket = null;
-    this.detachSocket(socket);
-    socket.close();
+    if (!this.releaseSocket(socket, true)) return;
     this.options.onError(error);
     this.scheduleRetry();
   }
 
+  /** Schedules one retry, or waits for the online event if offline. */
   private scheduleRetry(): void {
-    if (!this.started || this.disposed || this.retryTimer) return;
+    if (this.lifecycle !== 'running' || this.retryTimer) return;
 
     this.retryCount += 1;
     if (!this.isOnline()) {
@@ -229,7 +211,7 @@ export class BinanceWebSocket {
     const random = Math.min(Math.max(this.random(), 0), 0.999999999);
     const delay = Math.floor(random * ceiling);
     this.options.onRetry?.(this.retryCount, delay);
-    this.retryTimer = this.setTimer(() => {
+    this.retryTimer = setTimeout(() => {
       this.retryTimer = null;
       this.openSocket();
     }, delay);
@@ -237,20 +219,26 @@ export class BinanceWebSocket {
 
   private clearConnectionTimer(): void {
     if (this.connectionTimer === null) return;
-    this.clearTimer(this.connectionTimer);
+    clearTimeout(this.connectionTimer);
     this.connectionTimer = null;
   }
 
   private clearRetryTimer(): void {
     if (this.retryTimer === null) return;
-    this.clearTimer(this.retryTimer);
+    clearTimeout(this.retryTimer);
     this.retryTimer = null;
   }
 
-  private detachSocket(socket: SocketTransport): void {
+  /** Releases only the current socket, ignoring callbacks from older sockets. */
+  private releaseSocket(socket: SocketTransport, close = false): boolean {
+    if (this.socket !== socket) return false;
+    this.socket = null;
+    this.clearConnectionTimer();
     socket.onopen = null;
     socket.onmessage = null;
     socket.onerror = null;
     socket.onclose = null;
+    if (close) socket.close();
+    return true;
   }
 }

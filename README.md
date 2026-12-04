@@ -33,7 +33,13 @@ bootstrap, updates connection and market state, and disposes it on development
 hot reload. It times out stalled handshakes and retries closed or failed
 connections with capped exponential backoff and jitter. Retries pause while
 offline and resume when the browser reports an online connection. Last prices
-remain visible while the connection recovers.
+remain visible while the connection recovers. The interface distinguishes
+browser-reported offline status from a failed Binance connection; browser
+network status alone does not guarantee Binance is reachable.
+
+On Safari for macOS, offline detection may not work when Wi-Fi is disabled:
+`navigator.onLine` can remain `true`, so the app shows "Retrying" instead of
+"Offline" and continues attempting to reconnect.
 
 The market state keeps symbols in their configured order. For each ticker,
 `previousPrice` is the previous distinct price and `updateSequence` advances

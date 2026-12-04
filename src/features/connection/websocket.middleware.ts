@@ -24,8 +24,13 @@ export function createWebSocketMiddleware(
         onOpen: () => store.dispatch(connectionStatusChanged('connected', 0)),
         onTicker: (ticker) =>
           store.dispatch(tickerReceived(ticker, Date.now())),
-        onRetry: (retryCount) =>
-          store.dispatch(connectionStatusChanged('retrying', retryCount)),
+        onRetry: (retryCount, delayMs) =>
+          store.dispatch(
+            connectionStatusChanged(
+              delayMs === null ? 'offline' : 'retrying',
+              retryCount,
+            ),
+          ),
         onError: (event) => {
           console.error('Binance WebSocket error', event);
         },

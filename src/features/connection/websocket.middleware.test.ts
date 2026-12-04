@@ -17,6 +17,7 @@ function createSocket(): SocketTransport {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('WebSocket middleware', () => {
@@ -132,5 +133,32 @@ describe('WebSocket middleware', () => {
     expect(second.close).not.toHaveBeenCalled();
     expect(secondStore.getState().connection.status).toBe('connecting');
     secondStore.dispatch(stopConnection());
+  });
+
+  it('shows offline at startup and resumes when the network returns', () => {
+    const network = new EventTarget();
+    const navigator = { onLine: false };
+    vi.stubGlobal('window', network);
+    vi.stubGlobal('navigator', navigator);
+    const socket = createSocket();
+    const factory = vi.fn(() => socket);
+    const store = createAppStore(factory);
+
+    store.dispatch(startConnection());
+    expect(store.getState().connection.status).toBe('offline');
+    expect(factory).not.toHaveBeenCalled();
+
+    navigator.onLine = true;
+    network.dispatchEvent(new Event('online'));
+    expect(factory).toHaveBeenCalledOnce();
+    expect(store.getState().connection.status).toBe('connecting');
+    socket.onopen?.(new Event('open'));
+    expect(store.getState().connection.status).toBe('connected');
+
+    navigator.onLine = false;
+    network.dispatchEvent(new Event('offline'));
+    expect(store.getState().connection.status).toBe('offline');
+    expect(socket.close).toHaveBeenCalledOnce();
+    store.dispatch(stopConnection());
   });
 });

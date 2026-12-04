@@ -60,4 +60,18 @@ describe('market preview', () => {
     expect(html).toContain('Retrying');
     expect(html).toContain('Reconnecting automatically');
   });
+
+  it('explains why reconnection is paused while offline', () => {
+    const store = createAppStore();
+    store.dispatch(connectionStatusChanged('offline', 0));
+    const html = renderToStaticMarkup(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    expect(html).toContain('Offline');
+    expect(html).toContain('Your device appears offline');
+    expect(html).toContain('reconnection');
+  });
 });

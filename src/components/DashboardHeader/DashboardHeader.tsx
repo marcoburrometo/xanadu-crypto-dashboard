@@ -6,6 +6,7 @@ const statusLabels = {
   connecting: 'Connecting',
   connected: 'Connected',
   retrying: 'Retrying',
+  offline: 'Offline',
   disconnected: 'Disconnected',
 } as const;
 
@@ -36,6 +37,12 @@ export function DashboardHeader() {
       {status === 'retrying' && (
         <p className={styles.notice}>
           Prices may be out of date. Reconnecting automatically…
+        </p>
+      )}
+      {status === 'offline' && (
+        <p className={styles.notice}>
+          Your device appears offline. Prices may be out of date; reconnection
+          will resume when you are online.
         </p>
       )}
     </>

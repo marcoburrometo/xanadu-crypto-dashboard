@@ -3,7 +3,7 @@ import type { UnknownAction } from 'redux';
 import { isTickerReceived } from '../market/market.actions';
 
 export type ConnectionStatus =
-  'connecting' | 'connected' | 'retrying' | 'disconnected';
+  'connecting' | 'connected' | 'retrying' | 'offline' | 'disconnected';
 
 export const ConnectionState = Record({
   status: 'disconnected' as ConnectionStatus,
@@ -25,6 +25,7 @@ export function connectionReducer(
     (action.payload.status === 'connecting' ||
       action.payload.status === 'connected' ||
       action.payload.status === 'retrying' ||
+      action.payload.status === 'offline' ||
       action.payload.status === 'disconnected')
   ) {
     const nextState = state.set('status', action.payload.status);
