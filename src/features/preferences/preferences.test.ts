@@ -44,9 +44,10 @@ describe('pinned pairs', () => {
     );
     store.dispatch(brandSelected('cryptofun'));
     expect(selectOrderedSymbols(store.getState())).toBe(ordered);
-    expect(storage.setItem).toHaveBeenCalledTimes(2);
+    expect(storage.setItem).toHaveBeenCalledTimes(3);
 
     const reloaded = createAppStore(undefined, storage);
+    expect(reloaded.getState().preferences.brand).toBe('cryptofun');
     expect(selectOrderedSymbols(reloaded.getState()).toArray()).toEqual(
       ordered.toArray(),
     );
@@ -78,6 +79,35 @@ describe('pinned pairs', () => {
     ]);
     expect(logWarning).toHaveBeenCalledOnce();
     logWarning.mockRestore();
+  });
+
+  it('keeps existing pins when an older saved preference has no brand', () => {
+    const storage = createStorage(
+      JSON.stringify({ version: 1, pinnedSymbols: ['BTCUSDT'] }),
+    );
+    const store = createAppStore(undefined, storage);
+    expect(store.getState().preferences.pinnedSymbols.has('BTCUSDT')).toBe(
+      true,
+    );
+    expect(store.getState().preferences.brand).toBe('protrader');
+  });
+
+  it('preserves pins and reports an invalid saved brand', () => {
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const storage = createStorage(
+      JSON.stringify({
+        version: 1,
+        pinnedSymbols: ['BTCUSDT'],
+        brand: 'unknown',
+      }),
+    );
+    const store = createAppStore(undefined, storage);
+    expect(store.getState().preferences.pinnedSymbols.has('BTCUSDT')).toBe(
+      true,
+    );
+    expect(store.getState().preferences.brand).toBe('protrader');
+    expect(logError).toHaveBeenCalledOnce();
+    logError.mockRestore();
   });
 
   it('reports storage failures while keeping pins in memory', () => {

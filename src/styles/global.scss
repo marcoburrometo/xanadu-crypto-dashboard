@@ -1,4 +1,6 @@
 @use './tokens';
+@use './themes/protrader';
+@use './themes/cryptofun';
 
 * {
   box-sizing: border-box;

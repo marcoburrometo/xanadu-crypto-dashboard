@@ -1,3 +1,5 @@
+@use '../../styles/breakpoints';
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -10,6 +12,19 @@
     margin: 0;
     font-size: var(--font-size-heading);
     letter-spacing: -0.02em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  @media (max-width: breakpoints.$compact) {
+    .controls {
+      width: 100%;
+      justify-content: space-between;
+    }
   }
 
   p {

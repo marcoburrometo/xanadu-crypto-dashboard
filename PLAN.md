@@ -146,7 +146,7 @@ Each numbered item is a proposed GitHub issue. Complete dependencies first; open
 - [x] **10 — Price flash engine** (09). Implement cancellable 300 ms green/red animations. Acceptance verified: correct direction; initial/unchanged values do not flash; rapid consecutive updates restart cleanly; cleanup and reduced motion supported.
 - [ ] **11 — Connection indicator** (06, 08). Display required connection states and stale-data feedback. Acceptance: correct transitions during connect, failure and retry; readable without color alone; last prices retained.
 - [x] **12 — Asset pinning** (02, 09). Add toggle actions, stable derived ordering and persistence. Acceptance verified: pinned assets move to top; unpin restores baseline order; survives reload; invalid storage handled; keyboard accessible.
-- [ ] **13 — Multi-brand engine** (08, 12). Add ProTrader and CryptoFun tokens and switcher. Acceptance: visually distinct brands; no reconnect, Redux reset or unnecessary remount; preference survives reload; focus and contrast verified.
+- [x] **13 — Multi-brand engine** (08, 12). Add ProTrader and CryptoFun tokens and switcher. Acceptance verified: visually distinct brands; no reconnect, Redux reset or unnecessary remount; preference survives reload; focus and contrast verified.
 
 ### Milestone 4 — Quality assurance
 - [ ] **14 — Unit/integration coverage** (04–13). Cover parser, reducers, selectors, middleware, retry policy, persistence and animations. Acceptance: deterministic tests without live network; invalid input and cleanup cases included.

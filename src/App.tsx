@@ -7,7 +7,6 @@ export default function App() {
     <main className={styles.main}>
       <DashboardHeader />
       <MarketTable />
-      <p className={styles.footnote}>Waiting for data is shown as —.</p>
     </main>
   );
 }

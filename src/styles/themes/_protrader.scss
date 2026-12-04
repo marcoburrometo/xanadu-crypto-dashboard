@@ -1,0 +1,27 @@
+:root,
+[data-theme='protrader'] {
+  color-scheme: dark;
+  --color-page: #0c141e;
+  --color-surface: #172431;
+  --color-surface-hover: #27394b;
+  --color-text: #e6edf2;
+  --color-text-muted: #a9bdca;
+  --color-text-secondary: #c6d5de;
+  --color-border: #405568;
+  --color-divider: #34495a;
+  --color-positive: #75dbab;
+  --color-negative: #ff9a9a;
+  --color-status-connected: #75dbab;
+  --color-status-disconnected: #ff9a9a;
+  --color-status-pending: #f2c873;
+  --color-notice-background: #382d1a;
+  --color-notice-border: #8c6b31;
+  --color-notice-text: #ffe1a8;
+  --color-tooltip-background: #e6edf2;
+  --color-tooltip-text: #172431;
+  --color-focus: #8bcffa;
+  --color-focus-subtle: #8bcffa;
+  --color-pin-active: #f3cf75;
+  --color-price-up-flash: #28523f;
+  --color-price-down-flash: #563338;
+}

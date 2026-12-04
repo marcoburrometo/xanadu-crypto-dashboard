@@ -13,8 +13,8 @@ import {
 } from '../features/preferences/preferences.reducer';
 import type { SocketTransport } from '../services/binance/BinanceWebSocket';
 import {
-  readPinnedSymbols,
-  savePinnedSymbols,
+  readPreferences,
+  savePreferences,
   type PreferencesStorage,
 } from '../services/storage/preferences.storage';
 
@@ -37,8 +37,10 @@ export function createAppStore(
 ) {
   const initialState = rootReducer(undefined, { type: '@@app/init' });
   if (storage) {
+    const saved = readPreferences(storage);
     initialState.preferences = PreferencesState({
-      pinnedSymbols: Set(readPinnedSymbols(storage)),
+      pinnedSymbols: Set(saved.pinnedSymbols),
+      ...(saved.brand === undefined ? {} : { brand: saved.brand }),
     });
   }
 
@@ -50,12 +52,12 @@ export function createAppStore(
   );
 
   if (storage) {
-    let pinnedSymbols = store.getState().preferences.pinnedSymbols;
+    let preferences = store.getState().preferences;
     store.subscribe(() => {
-      const current = store.getState().preferences.pinnedSymbols;
-      if (current === pinnedSymbols) return;
-      pinnedSymbols = current;
-      savePinnedSymbols(storage, current.toArray());
+      const current = store.getState().preferences;
+      if (current === preferences) return;
+      preferences = current;
+      savePreferences(storage, current.pinnedSymbols.toArray(), current.brand);
     });
   }
 

@@ -1,5 +1,6 @@
 import { useAppSelector } from '../../app/hooks';
 import { selectConnectionStatus } from '../../features/connection/connection.selectors';
+import { BrandSwitcher } from '../BrandSwitcher/BrandSwitcher';
 import styles from './DashboardHeader.module.scss';
 
 const statusLabels = {
@@ -20,13 +21,16 @@ export function DashboardHeader() {
           <h1>Crypto markets</h1>
           <p>Binance spot prices · USDT pairs</p>
         </div>
-        <p className={styles.status} role="status">
-          <span
-            className={`${styles.dot} ${styles[status]}`}
-            aria-hidden="true"
-          />
-          {statusLabels[status]}
-        </p>
+        <div className={styles.controls}>
+          <p className={styles.status} role="status">
+            <span
+              className={`${styles.dot} ${styles[status]}`}
+              aria-hidden="true"
+            />
+            {statusLabels[status]}
+          </p>
+          <BrandSwitcher />
+        </div>
       </header>
 
       {status === 'disconnected' && (

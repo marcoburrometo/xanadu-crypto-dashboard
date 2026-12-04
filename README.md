@@ -61,12 +61,29 @@ logged.
 
 Shared semantic color, typography, spacing and radius tokens live in
 `src/styles/_tokens.scss`; components consume them as CSS custom properties.
-The shared responsive breakpoint is in `src/styles/_breakpoints.scss`. The
-current values preserve the existing appearance; brand switching is still to
-come.
+The shared responsive breakpoint is in `src/styles/_breakpoints.scss`. Theme
+colors live in `src/styles/themes/`: ProTrader is dark and CryptoFun is light.
+The selected brand is saved alongside pinned pairs and applied without
+restarting the connection.
 
 The current interface is a preliminary market preview: it shows connection
 status and received prices, changes, and volumes. Price cells flash for 300 ms
 when their value changes; reduced-motion users see a static color cue for the
 same duration. The full dashboard and its remaining interactions are still to
 come.
+
+
+
+## What I mostly used AI for:
+- Building the initial plan with requirements and expected behavior/results
+- Improving type handling on the redux store and actions
+- Creating a SCSS design system with shared tokens and responsive breakpoints (I started manually and then guided the AI to complete it)
+- Improve styling and layout (using `impeccable` skill)
+- Improve aria attributes and accessibility (still, `impeccable` here does a great job)
+- Improve the strenght of the middleware and transform logic (zod was my decision but I made AI create types given the ws response schema/response structure from docs)
+- Defining and writing tests :)
+
+## What I did not use AI for:
+- Implementing the core Redux store and middleware logic
+- Implementing the WebSocket transport and its integration with the Redux middleware
+- Main components logic and features

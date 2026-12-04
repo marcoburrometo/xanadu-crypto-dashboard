@@ -1,8 +1,10 @@
 import { Record, Set } from 'immutable';
 import type { UnknownAction } from 'redux';
+import { z } from 'zod';
 import { DEFAULT_SYMBOLS } from '../../services/binance/binance.config';
 
-export type Brand = 'protrader' | 'cryptofun';
+export const brandSchema = z.enum(['protrader', 'cryptofun']);
+export type Brand = z.infer<typeof brandSchema>;
 
 export const PreferencesState = Record({
   pinnedSymbols: Set<string>(),

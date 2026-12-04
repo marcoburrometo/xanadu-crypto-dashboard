@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  brandSchema,
+  type Brand,
+} from '../../features/preferences/preferences.reducer';
 import { DEFAULT_SYMBOLS } from '../binance/binance.config';
 
 export type PreferencesStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -7,6 +11,7 @@ const STORAGE_KEY = 'xanadu.preferences';
 const storedPreferencesSchema = z.object({
   version: z.literal(1),
   pinnedSymbols: z.array(z.string()),
+  brand: z.unknown().optional(),
 });
 
 export function getBrowserStorage(): PreferencesStorage | undefined {
@@ -20,15 +25,18 @@ export function getBrowserStorage(): PreferencesStorage | undefined {
   }
 }
 
-export function readPinnedSymbols(storage: PreferencesStorage): string[] {
+export function readPreferences(storage: PreferencesStorage): {
+  pinnedSymbols: string[];
+  brand?: Brand;
+} {
   let value: string | null;
   try {
     value = storage.getItem(STORAGE_KEY);
   } catch (error) {
     console.error('Unable to read saved preferences', error);
-    return [];
+    return { pinnedSymbols: [] };
   }
-  if (value === null) return [];
+  if (value === null) return { pinnedSymbols: [] };
 
   let data: unknown;
   try {
@@ -36,13 +44,13 @@ export function readPinnedSymbols(storage: PreferencesStorage): string[] {
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     console.error('Saved preferences contain invalid JSON', error);
-    return [];
+    return { pinnedSymbols: [] };
   }
 
   const parsed = storedPreferencesSchema.safeParse(data);
   if (!parsed.success) {
     console.error('Saved preferences have an invalid format', parsed.error);
-    return [];
+    return { pinnedSymbols: [] };
   }
 
   const symbols = parsed.data.pinnedSymbols.filter((symbol) =>
@@ -51,19 +59,27 @@ export function readPinnedSymbols(storage: PreferencesStorage): string[] {
   if (symbols.length !== parsed.data.pinnedSymbols.length) {
     console.warn('Saved preferences contain unconfigured symbols');
   }
-  return symbols;
+  if (parsed.data.brand === undefined) return { pinnedSymbols: symbols };
+
+  const brand = brandSchema.safeParse(parsed.data.brand);
+  if (!brand.success) {
+    console.error('Saved preferences contain an invalid brand', brand.error);
+    return { pinnedSymbols: symbols };
+  }
+  return { pinnedSymbols: symbols, brand: brand.data };
 }
 
-export function savePinnedSymbols(
+export function savePreferences(
   storage: PreferencesStorage,
   symbols: readonly string[],
+  brand: Brand,
 ): void {
   try {
     storage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ version: 1, pinnedSymbols: symbols }),
+      JSON.stringify({ version: 1, pinnedSymbols: symbols, brand }),
     );
   } catch (error) {
-    console.error('Unable to save pinned pairs', error);
+    console.error('Unable to save preferences', error);
   }
 }
