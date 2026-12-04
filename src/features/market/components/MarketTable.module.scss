@@ -1,0 +1,72 @@
+.tableContainer {
+  overflow: hidden;
+  border: 1px solid #dce2e5;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 1rem;
+    border-bottom: 1px solid #edf0f1;
+    text-align: left;
+  }
+
+  thead th {
+    color: #52616a;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .number {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.asset {
+  font-weight: 650;
+}
+
+.quote {
+  color: #52616a;
+}
+
+.positive {
+  color: #126642;
+}
+
+.negative {
+  color: #a72c2c;
+}
+
+@media (max-width: 600px) {
+  .table th,
+  .table td {
+    padding: 0.85rem 0.5rem;
+  }
+
+  .volume {
+    display: none;
+  }
+}
