@@ -36,3 +36,7 @@ the last prices remain in state, but no further updates arrive.
 The market state keeps symbols in their configured order. For each ticker,
 `previousPrice` is the previous distinct price and `updateSequence` advances
 only when the price changes.
+
+The current interface is a preliminary market preview: it shows connection
+status and received prices, changes, and volumes. The full dashboard and its
+remaining interactions are still to come.
