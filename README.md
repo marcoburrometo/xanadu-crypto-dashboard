@@ -59,6 +59,12 @@ browser local storage; each group retains the configured order. If storage is
 unavailable, pins remain available for the current session and an error is
 logged.
 
+Shared semantic color, typography, spacing and radius tokens live in
+`src/styles/_tokens.scss`; components consume them as CSS custom properties.
+The shared responsive breakpoint is in `src/styles/_breakpoints.scss`. The
+current values preserve the existing appearance; brand switching is still to
+come.
+
 The current interface is a preliminary market preview: it shows connection
 status and received prices, changes, and volumes. Price cells flash for 300 ms
 when their value changes; reduced-motion users see a static color cue for the

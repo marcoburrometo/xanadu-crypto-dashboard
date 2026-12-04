@@ -5,7 +5,7 @@
 }
 
 .trigger:focus-visible {
-  outline: 2px solid #35464e;
+  outline: 2px solid var(--color-focus-subtle);
   outline-offset: 3px;
 }
 
@@ -16,10 +16,10 @@
   z-index: 1;
   display: none;
   padding: 0.4rem 0.6rem;
-  border-radius: 0.25rem;
-  background: #172127;
-  color: #fff;
-  font-size: 0.75rem;
+  border-radius: var(--radius-small);
+  background: var(--color-tooltip-background);
+  color: var(--color-tooltip-text);
+  font-size: var(--font-size-caption);
   font-weight: 400;
   white-space: nowrap;
 }

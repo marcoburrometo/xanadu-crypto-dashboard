@@ -1,27 +1,18 @@
-:global(*) {
-  box-sizing: border-box;
-}
-
-:global(body) {
-  margin: 0;
-  background: #f5f6f7;
-  color: #172127;
-  font-family: system-ui, sans-serif;
-}
+@use './styles/breakpoints';
 
 .main {
   max-width: 70rem;
   margin: 0 auto;
-  padding: 3rem 1.5rem;
+  padding: var(--space-12) var(--space-6);
 }
 
 .footnote {
-  color: #52616a;
-  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
 }
 
-@media (max-width: 600px) {
+@media (max-width: breakpoints.$compact) {
   .main {
-    padding: 2rem 1rem;
+    padding: var(--space-8) var(--space-4);
   }
 }
