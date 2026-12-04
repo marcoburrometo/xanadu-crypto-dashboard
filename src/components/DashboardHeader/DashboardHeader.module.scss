@@ -21,6 +21,9 @@
   }
 
   @media (max-width: breakpoints.$compact) {
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+
     .controls {
       width: 100%;
       justify-content: space-between;

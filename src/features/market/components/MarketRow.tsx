@@ -82,7 +82,9 @@ export const MarketRow = memo(function MarketRow({
           </button>
           <span>
             <span className={styles.asset}>{asset}</span>
-            <span className={styles.quote}> / USDT</span>
+            <span className={styles.quote}>
+              <span className={styles.separator}> / </span>USDT
+            </span>
           </span>
         </div>
       </th>

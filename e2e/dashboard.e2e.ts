@@ -143,7 +143,13 @@ test('retains the last price and reconnects after a socket closes', async ({
 
 test('keeps waiting cells usable on a compact screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await mockBinance(page);
+  const sockets = await mockBinance(page);
+  const tableFits = () =>
+    page.evaluate(
+      () =>
+        document.querySelector('table')!.scrollWidth <=
+        document.querySelector('table')!.parentElement!.clientWidth,
+    );
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('Connected');
   await expect(
@@ -152,11 +158,35 @@ test('keeps waiting cells usable on a compact screen', async ({ page }) => {
   await expect(
     page.getByRole('columnheader', { name: '24h volume (USDT)' }),
   ).toBeHidden();
-  expect(
-    await page.evaluate(
-      () =>
-        document.querySelector('table')!.scrollWidth <=
-        document.querySelector('table')!.parentElement!.clientWidth,
-    ),
-  ).toBe(true);
+  expect(await tableFits()).toBe(true);
+
+  await expect.poll(() => sockets.length).toBe(1);
+  sendTicker(sockets[0], 'BTCUSDT', '51273.11');
+  await expect(rowFor(page, 'BTC').getByRole('cell').first()).toHaveText(
+    '51,273.11',
+  );
+  expect(await tableFits()).toBe(true);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await tableFits()).toBe(true);
+  const pin = page.getByRole('button', { name: 'Pin BTC/USDT' });
+  const switcher = page.getByRole('switch', { name: 'CryptoFun light theme' });
+  for (const control of [pin, switcher]) {
+    const box = await control.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.addStyleTag({ content: 'table { letter-spacing: 0.05em; }' });
+  sendTicker(sockets[0], 'BTCUSDT', '123456789012345');
+  await expect(rowFor(page, 'BTC').getByRole('cell').first()).toHaveText(
+    '123,456,789,012,345.00',
+  );
+  const container = page.getByRole('region', { name: 'Market table' });
+  await expect(container).toHaveCSS('overflow-x', 'auto');
+  await container.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect
+    .poll(() => container.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
 });

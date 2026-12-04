@@ -1,10 +1,15 @@
 @use '../../../styles/breakpoints';
 
 .tableContainer {
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-medium);
   background: var(--color-surface);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
 .table {
@@ -165,7 +170,28 @@
 @media (max-width: breakpoints.$compact) {
   .table th,
   .table td {
-    padding: 0.85rem var(--space-2);
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .pair {
+    gap: var(--space-1);
+  }
+
+  .pin {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: calc(-1 * var(--space-1));
+  }
+
+  .quote {
+    display: block;
+    font-size: var(--font-size-caption);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .separator {
+    display: none;
   }
 
   .volume {

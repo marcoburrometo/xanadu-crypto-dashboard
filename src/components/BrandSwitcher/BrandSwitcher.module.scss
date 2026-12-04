@@ -35,6 +35,31 @@
     content: '';
   }
 
+  @media (max-width: breakpoints.$compact) {
+    .switch {
+      position: relative;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      background: transparent;
+
+      &::before {
+        position: absolute;
+        width: 2.5rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        background: var(--color-text-secondary);
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        left: 0.3125rem;
+      }
+    }
+  }
+
   &[aria-checked='true']::after {
     transform: translateX(1rem);
   }
@@ -44,3 +69,5 @@
     outline-offset: 2px;
   }
 }
+@use '../../styles/breakpoints';
+

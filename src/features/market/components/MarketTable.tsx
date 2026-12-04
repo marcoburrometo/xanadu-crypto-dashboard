@@ -9,7 +9,12 @@ export function MarketTable() {
   const symbols = useAppSelector(selectOrderedSymbols);
 
   return (
-    <div className={styles.tableContainer}>
+    <div
+      className={styles.tableContainer}
+      role="region"
+      aria-label="Market table"
+      tabIndex={0}
+    >
       <table className={styles.table}>
         <caption className={styles.caption}>
           Current prices and 24-hour market changes
