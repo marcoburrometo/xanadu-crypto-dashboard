@@ -58,9 +58,6 @@ export const MarketRow = memo(function MarketRow({
   const initialSequence = useRef(ticker?.updateSequence);
   const priceFlashClass = getPriceFlashClass(ticker, initialSequence.current);
   const asset = symbol.slice(0, -4);
-  const change = ticker ? formatChange(ticker.change24h) : '—';
-  const priceChange = ticker?.priceChange24h;
-  const changeClass = getChangeClass(ticker?.change24h);
 
   return (
     <tr>
@@ -89,31 +86,54 @@ export const MarketRow = memo(function MarketRow({
           </span>
         </div>
       </th>
-      {/* A new cell restarts the CSS animation on each price change. */}
-      <td
-        key={ticker?.updateSequence}
-        className={`${styles.number} ${priceFlashClass}`}
-      >
-        {ticker ? formatPrice(ticker.price) : '—'}
-      </td>
-      <td className={`${styles.number} ${changeClass}`}>
-        {priceChange != null ? (
-          <Tooltip content={`${formatPriceChange(priceChange)} USDT`}>
-            {change}
-          </Tooltip>
-        ) : (
-          change
-        )}
-      </td>
-      <td className={`${styles.number} ${styles.volume}`}>
-        {ticker ? (
-          <Tooltip content={`${formatFullVolume(ticker.volume24h)} USDT`}>
-            {formatVolume(ticker.volume24h)}
-          </Tooltip>
-        ) : (
-          '—'
-        )}
-      </td>
+      {ticker ? (
+        <>
+          {/* A new cell restarts the CSS animation on each price change. */}
+          <td
+            key={ticker.updateSequence}
+            className={`${styles.number} ${priceFlashClass}`}
+          >
+            {formatPrice(ticker.price)}
+          </td>
+          <td
+            className={`${styles.number} ${getChangeClass(ticker.change24h)}`}
+          >
+            {ticker.priceChange24h != null ? (
+              <Tooltip
+                content={`${formatPriceChange(ticker.priceChange24h)} USDT`}
+              >
+                {formatChange(ticker.change24h)}
+              </Tooltip>
+            ) : (
+              formatChange(ticker.change24h)
+            )}
+          </td>
+          <td className={`${styles.number} ${styles.volume}`}>
+            <Tooltip content={`${formatFullVolume(ticker.volume24h)} USDT`}>
+              {formatVolume(ticker.volume24h)}
+            </Tooltip>
+          </td>
+        </>
+      ) : (
+        <>
+          <td className={styles.number}>
+            <span className={styles.visuallyHidden}>Waiting for price</span>
+            <span aria-hidden="true" className={styles.skeletonPrice} />
+          </td>
+          <td className={styles.number}>
+            <span className={styles.visuallyHidden}>
+              Waiting for 24h change
+            </span>
+            <span aria-hidden="true" className={styles.skeletonChange} />
+          </td>
+          <td className={`${styles.number} ${styles.volume}`}>
+            <span className={styles.visuallyHidden}>
+              Waiting for 24h volume
+            </span>
+            <span aria-hidden="true" className={styles.skeletonVolume} />
+          </td>
+        </>
+      )}
     </tr>
   );
 });

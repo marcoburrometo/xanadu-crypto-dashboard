@@ -120,3 +120,35 @@ describe('price flash', () => {
     expect(cell.classList.contains(styles.priceDown)).toBe(false);
   });
 });
+
+it('shows a waiting state until the first ticker arrives', () => {
+  const store = createAppStore();
+  act(() => {
+    root.render(
+      <Provider store={store}>
+        <table>
+          <tbody>
+            <MarketRow symbol="BTCUSDT" />
+          </tbody>
+        </table>
+      </Provider>,
+    );
+  });
+
+  const waiting = container.querySelectorAll('td');
+  expect(Array.from(waiting, (cell) => cell.textContent)).toEqual([
+    'Waiting for price',
+    'Waiting for 24h change',
+    'Waiting for 24h volume',
+  ]);
+  expect(container.querySelectorAll('td [aria-hidden="true"]')).toHaveLength(3);
+
+  act(() => {
+    store.dispatch(tickerReceived(ticker, 1000));
+  });
+
+  const cells = container.querySelectorAll('td');
+  expect(cells).toHaveLength(3);
+  expect(cells[0].textContent).toBe('100.00');
+  expect(container.textContent).not.toContain('Waiting for');
+});

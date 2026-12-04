@@ -37,7 +37,8 @@
   }
 }
 
-.caption {
+.caption,
+.visuallyHidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -107,6 +108,28 @@
 
 .negative {
   color: var(--color-negative);
+}
+
+.skeletonPrice,
+.skeletonChange,
+.skeletonVolume {
+  display: inline-block;
+  height: 0.75rem;
+  border-radius: var(--radius-small);
+  background: var(--color-border);
+  vertical-align: middle;
+}
+
+.skeletonPrice {
+  width: 4.5rem;
+}
+
+.skeletonChange {
+  width: 3rem;
+}
+
+.skeletonVolume {
+  width: 4rem;
 }
 
 .priceUp,
