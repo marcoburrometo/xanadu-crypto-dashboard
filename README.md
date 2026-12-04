@@ -77,10 +77,10 @@ come.
 ## What I mostly used AI for:
 - Building the initial plan with requirements and expected behavior/results
 - Improving type handling on the redux store and actions
+- Improve the strenght of the middleware and transform logic (zod was my decision but I made AI create types given the ws response schema/response structure from docs)
 - Creating a SCSS design system with shared tokens and responsive breakpoints (I started manually and then guided the AI to complete it)
 - Improve styling and layout (using `impeccable` skill)
 - Improve aria attributes and accessibility (still, `impeccable` here does a great job)
-- Improve the strenght of the middleware and transform logic (zod was my decision but I made AI create types given the ws response schema/response structure from docs)
 - Defining and writing unit/e2e tests :)
 
 ## What I did not use AI for:
