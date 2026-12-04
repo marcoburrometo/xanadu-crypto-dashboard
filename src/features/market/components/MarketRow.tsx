@@ -1,6 +1,13 @@
 import { memo } from 'react';
 import { useAppSelector } from '../../../app/hooks';
-import { formatChange, formatPrice } from '../market.formatters';
+import { Tooltip } from '../../../components/Tooltip/Tooltip';
+import {
+  formatChange,
+  formatFullVolume,
+  formatPrice,
+  formatPriceChange,
+  formatVolume,
+} from '../market.formatters';
 import { selectTicker } from '../market.selectors';
 import styles from './MarketTable.module.scss';
 
@@ -11,6 +18,8 @@ export const MarketRow = memo(function MarketRow({
 }) {
   const ticker = useAppSelector((state) => selectTicker(state, symbol));
   const asset = symbol.slice(0, -4);
+  const change = ticker ? formatChange(ticker.change24h) : '—';
+  const priceChange = ticker?.priceChange24h;
 
   return (
     <tr>
@@ -30,10 +39,22 @@ export const MarketRow = memo(function MarketRow({
               : ''
         }`}
       >
-        {ticker ? formatChange(ticker.change24h) : '—'}
+        {priceChange != null ? (
+          <Tooltip content={`${formatPriceChange(priceChange)} USDT`}>
+            {change}
+          </Tooltip>
+        ) : (
+          change
+        )}
       </td>
       <td className={`${styles.number} ${styles.volume}`}>
-        {ticker ? formatPrice(ticker.volume24h) : '—'}
+        {ticker ? (
+          <Tooltip content={`${formatFullVolume(ticker.volume24h)} USDT`}>
+            {formatVolume(ticker.volume24h)}
+          </Tooltip>
+        ) : (
+          '—'
+        )}
       </td>
     </tr>
   );

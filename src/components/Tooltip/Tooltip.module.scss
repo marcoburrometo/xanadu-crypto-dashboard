@@ -1,0 +1,30 @@
+.trigger {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #35464e;
+  outline-offset: 3px;
+}
+
+.tooltip {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
+  display: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.25rem;
+  background: #172127;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.trigger:hover .tooltip,
+.trigger:focus .tooltip {
+  display: block;
+}

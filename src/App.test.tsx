@@ -16,7 +16,8 @@ describe('market preview', () => {
           symbol: 'BTCUSDT',
           price: 48250.5,
           change24h: -1.25,
-          volume24h: 300000,
+          priceChange24h: -610.125,
+          volume24h: 6729834661.083656,
           eventTime: 123,
         },
         456,
@@ -32,8 +33,59 @@ describe('market preview', () => {
     expect(html).toContain('Connected');
     expect(html).toContain('48,250.50');
     expect(html).toContain('-1.25%');
-    expect(html).toContain('300,000.00');
+    expect(html).toContain('-610.125 USDT');
+    expect(html).toContain('6.73B');
+    expect(html).toContain('6,729,834,661.083656 USDT');
     expect(html).toContain('ETH');
+  });
+
+  it('does not show a price change tooltip if the absolute value is missing', () => {
+    const store = createAppStore();
+    store.dispatch(
+      tickerReceived(
+        {
+          symbol: 'BTCUSDT',
+          price: 100,
+          change24h: 2,
+          volume24h: 10,
+          eventTime: 123,
+        },
+        456,
+      ),
+    );
+    const html = renderToStaticMarkup(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    expect(html).toContain('+2.00%');
+    expect(html).not.toContain('>+2.00 USDT<');
+    expect(html.match(/role="tooltip"/g)).toHaveLength(1);
+  });
+
+  it('shows a zero price change when supplied', () => {
+    const store = createAppStore();
+    store.dispatch(
+      tickerReceived(
+        {
+          symbol: 'BTCUSDT',
+          price: 100,
+          change24h: 0,
+          priceChange24h: 0,
+          volume24h: 10,
+          eventTime: 123,
+        },
+        456,
+      ),
+    );
+    const html = renderToStaticMarkup(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+
+    expect(html).toContain('>0.00 USDT<');
   });
 
   it('warns when disconnected instead of presenting prices as live', () => {

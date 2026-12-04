@@ -45,6 +45,7 @@ describe('WebSocket middleware', () => {
             s: 'BTCUSDT',
             c: '100',
             P: '1.5',
+            p: '1.48',
             q: '200',
           },
         }),
@@ -52,6 +53,7 @@ describe('WebSocket middleware', () => {
     );
     const ticker = store.getState().market.tickers.get('BTCUSDT');
     expect(ticker?.price).toBe(100);
+    expect(ticker?.priceChange24h).toBe(1.48);
     expect(store.getState().connection.lastMessageAt).toBe(2000);
 
     store.dispatch(brandSelected('cryptofun'));

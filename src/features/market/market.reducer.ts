@@ -7,6 +7,7 @@ export interface Ticker {
   price: number;
   previousPrice: number | null;
   change24h: number;
+  priceChange24h: number | null;
   volume24h: number;
   eventTime: number;
   updateSequence: number;
@@ -16,6 +17,7 @@ export const TickerRecord = Record<Ticker>({
   price: 0,
   previousPrice: null,
   change24h: 0,
+  priceChange24h: null,
   volume24h: 0,
   eventTime: 0,
   updateSequence: 0,
@@ -34,7 +36,7 @@ export function marketReducer(
 ): MarketState {
   if (!isTickerReceived(action)) return state;
 
-  const { symbol, price, change24h, volume24h, eventTime } =
+  const { symbol, price, change24h, priceChange24h, volume24h, eventTime } =
     action.payload.ticker;
   if (!state.symbols.includes(symbol)) return state;
 
@@ -46,6 +48,7 @@ export function marketReducer(
       ? previous.price
       : (previous?.previousPrice ?? null),
     change24h,
+    priceChange24h: priceChange24h ?? null,
     volume24h,
     eventTime,
     updateSequence: previous

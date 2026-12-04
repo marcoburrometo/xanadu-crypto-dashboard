@@ -49,7 +49,22 @@ export function parseBinanceTicker(
   const price = parseNumber(data.c);
   const change24h = parseNumber(data.P);
   const volume24h = parseNumber(data.q);
-  if (price === null || change24h === null || volume24h === null) return null;
+  const priceChange24h = data.p === undefined ? undefined : parseNumber(data.p);
+  if (
+    price === null ||
+    change24h === null ||
+    volume24h === null ||
+    priceChange24h === null
+  ) {
+    return null;
+  }
 
-  return { symbol, price, change24h, volume24h, eventTime };
+  return {
+    symbol,
+    price,
+    change24h,
+    ...(priceChange24h === undefined ? {} : { priceChange24h }),
+    volume24h,
+    eventTime,
+  };
 }

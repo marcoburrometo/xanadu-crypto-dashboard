@@ -25,6 +25,13 @@ describe('parseBinanceTicker', () => {
     });
   });
 
+  it('includes the absolute 24-hour price change when provided', () => {
+    const data = { ...valid.data, p: '-2245.12340000' };
+    expect(
+      parseBinanceTicker(JSON.stringify({ ...valid, data }), symbols),
+    ).toMatchObject({ priceChange24h: -2245.1234 });
+  });
+
   it.each([
     'not json',
     'null',
@@ -37,6 +44,7 @@ describe('parseBinanceTicker', () => {
     JSON.stringify({ ...valid, data: { ...valid.data, c: '' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, c: 'Infinity' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, P: '1e999' } }),
+    JSON.stringify({ ...valid, data: { ...valid.data, p: 'invalid' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, q: '0x10' } }),
     JSON.stringify({ ...valid, data: { ...valid.data, q: 42 } }),
   ])('ignores malformed or unexpected input: %s', (message) => {
