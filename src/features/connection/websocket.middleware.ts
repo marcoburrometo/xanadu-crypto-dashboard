@@ -1,4 +1,5 @@
-import { isAction, type Middleware } from 'redux';
+import { isAction, type Dispatch, type Middleware } from 'redux';
+import type { AppAction, RootState } from '../../app/store';
 import {
   BinanceWebSocket,
   type SocketTransport,
@@ -8,7 +9,7 @@ import { connectionStatusChanged } from './connection.actions';
 
 export function createWebSocketMiddleware(
   socketFactory?: (url: string) => SocketTransport,
-): Middleware {
+): Middleware<object, RootState, Dispatch<AppAction>> {
   let service: BinanceWebSocket | null = null;
 
   return (store) => (next) => (action) => {

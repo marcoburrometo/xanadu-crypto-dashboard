@@ -11,3 +11,9 @@ export const connectionStatusChanged = (
     type: 'connection/statusChanged',
     payload: { status, retryCount },
   }) as const;
+
+export type ConnectionAction = ReturnType<
+  | typeof startConnection
+  | typeof stopConnection
+  | typeof connectionStatusChanged
+>;

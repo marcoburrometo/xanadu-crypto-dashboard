@@ -33,7 +33,32 @@ describe('app store', () => {
     const store = createAppStore();
     const previous = store.getState();
 
+    // @ts-expect-error Malformed actions can still arrive from untyped code.
     store.dispatch({ type: 'preferences/brandSelected', payload: 'invalid' });
+
+    expect(store.getState()).toBe(previous);
+  });
+
+  it.each([
+    {},
+    { ticker: { symbol: 'BTCUSDT' }, receivedAt: 1000 },
+    {
+      ticker: {
+        symbol: 'BTCUSDT',
+        price: 100,
+        change24h: 1,
+        priceChange24h: 'invalid',
+        volume24h: 200,
+        eventTime: 1000,
+      },
+      receivedAt: 1000,
+    },
+  ])('ignores malformed ticker actions: %s', (payload) => {
+    const store = createAppStore();
+    const previous = store.getState();
+
+    // @ts-expect-error A ticker action requires a complete ticker and timestamp.
+    store.dispatch({ type: 'market/tickerReceived', payload });
 
     expect(store.getState()).toBe(previous);
   });
