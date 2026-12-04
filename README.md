@@ -43,7 +43,6 @@ GitHub Actions runs these checks and end-to-end tests on pushes and pull request
 - `parseBinanceTicker` uses the Zod schema to validate and transform incoming Binance ticker messages into a structured format suitable for updating the Redux store.
 
 ## Store
-
 - The `src/store` module contains the Redux store setup, including slices and middleware for handling real-time market data updates.
 - The store integrates with the Binance WebSocket service to receive and process ticker messages. Ideally, a different service might be used for other data sources, keeping the store decoupled from specific implementations.
 - Middleware is used to transform and validate incoming messages before updating the store, ensuring data consistency and type safety.
