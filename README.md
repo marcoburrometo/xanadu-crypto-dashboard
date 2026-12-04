@@ -1,9 +1,5 @@
 # Xanadu Crypto Dashboard
-
-## Requirements
-
-Node.js 22.12 or later within 22.x, 24.x, or 26+ and npm. Node.js 23 and 25
-are not supported by the test runner.
+Responsive crypto dashboard for tracking Binance market data in real-time.
 
 ## Getting started
 
@@ -14,7 +10,7 @@ npm run dev
 
 Open the local URL printed by Vite.
 
-## Checks
+## Checks and tests
 
 ```sh
 npm run lint
@@ -23,55 +19,27 @@ npm test
 npm run build
 ```
 
-Run `npm run format` to format the project. The app uses a Redux store with
-Immutable.js slice state; each call to `createAppStore` creates an independent
-store. The store dispatch and middleware use the app's action union, while
-reducers accept unknown Redux actions. Ticker action payloads and Binance
-messages are validated with Zod. The live dashboard and broader test coverage
-will be added in later steps.
+For end-to-end tests, install Playwright's Chromium browser once and run:
 
-The Binance service parses combined-stream ticker messages and exposes an
-injectable WebSocket transport. The Redux middleware starts it once at
-bootstrap, updates connection and market state, and disposes it on development
-hot reload. It times out stalled handshakes and retries closed or failed
-connections with capped exponential backoff and jitter. Retries pause while
-offline and resume when the browser reports an online connection. Last prices
-remain visible while the connection recovers. The interface distinguishes
-browser-reported offline status from a failed Binance connection; browser
-network status alone does not guarantee Binance is reachable.
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
 
-The stream URL and payload parsing follow Binance's
-[individual symbol ticker stream documentation](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~#ticker).
-The parser reads the last price (`c`), 24-hour price change (`p`), percentage
-change (`P`), and quote-asset volume (`q`) from the combined stream. These
-statistics use a rolling 24-hour window, not a calendar day.
-The default endpoint, symbols, and connection timing are defined in
-`src/services/binance/binance.config.ts`.
+The end-to-end tests start a local Vite server and simulate Binance WebSocket
+messages, so they do not depend on live market data.
 
-On Safari for macOS, offline detection may not work when Wi-Fi is disabled:
-`navigator.onLine` can remain `true`, so the app shows "Retrying" instead of
-"Offline" and continues attempting to reconnect.
+## Project structure
+- `src/features/market`: Contains the main market components, including `MarketRow` and related logic.
+- `src/services/binance`: Handles the Binance WebSocket connection and message parsing.
+- `src/store`: Redux store setup, slices, and middleware.
+- `src/styles`: SCSS design system, shared tokens, and themes.
+- `src/tests`: Unit and e2e tests.
+- `README.md`: Project documentation and setup instructions.
 
-The market state keeps symbols in their configured order. For each ticker,
-`previousPrice` is the previous distinct price and `updateSequence` advances
-only when the price changes. Starred pairs appear first and are saved in
-browser local storage; each group retains the configured order. If storage is
-unavailable, pins remain available for the current session and an error is
-logged.
-
-Shared semantic color, typography, spacing and radius tokens live in
-`src/styles/_tokens.scss`; components consume them as CSS custom properties.
-The shared responsive breakpoint is in `src/styles/_breakpoints.scss`. Theme
-colors live in `src/styles/themes/`: ProTrader is dark and CryptoFun is light.
-The selected brand is saved alongside pinned pairs and applied without
-restarting the connection.
-
-The current interface is a preliminary market preview: it shows connection
-status and received prices, changes, and volumes. Price cells flash for 300 ms
-when their value changes; reduced-motion users see a static color cue for the
-same duration. The full dashboard and its remaining interactions are still to
-come.
-
+##  Binance Integration
+- The `src/services/binance` module manages the WebSocket connection to Binance and parses incoming messages to update the Redux store with real-time market data.
+- `parseBinanceTicker` uses the Zod schema to validate and transform incoming Binance ticker messages into a structured format suitable for updating the Redux store.
 
 
 ## What I mostly used AI for:
@@ -81,7 +49,7 @@ come.
 - Creating a SCSS design system with shared tokens and responsive breakpoints (I started manually and then guided the AI to complete it)
 - Improve styling and layout (using `impeccable` skill)
 - Improve aria attributes and accessibility (still, `impeccable` here does a great job)
-- Defining and writing unit/e2e tests :)
+- Defining and writing unit/e2e tests 🙃
 
 ## What I did not use AI for:
 - Implementing the core Redux store and middleware logic
