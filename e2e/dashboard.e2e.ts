@@ -176,6 +176,11 @@ test('keeps waiting cells usable on a compact screen', async ({ page }) => {
     expect(box!.width).toBeGreaterThanOrEqual(44);
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
+  await pin.click();
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await switcher.click();
+  await expect(switcher).toHaveAttribute('aria-checked', 'true');
+  expect(sockets).toHaveLength(1);
 
   await page.addStyleTag({ content: 'table { letter-spacing: 0.05em; }' });
   sendTicker(sockets[0], 'BTCUSDT', '123456789012345');
